@@ -1,0 +1,41 @@
+
+name: Build Weather Add-on
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Weather APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-34 build-tools;34.0.0
+
+      - name: Build Weather
+        working-directory: addons/weather
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Upload Weather APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: weather-release-apk
+          path: addons/weather/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
